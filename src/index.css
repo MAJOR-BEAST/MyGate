@@ -1,0 +1,22 @@
+@import '@fontsource-variable/manrope';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens — change these (or map them from Figma) to re-skin the whole app */
+:root {
+  --brand: #2F2A8C;       /* deep indigo: primary */
+  --brand-soft: #ECEBFA;  /* tinted backgrounds */
+  --brand-ink: #1E1B5E;
+  --band: #F1ECE5;        /* warm header band */
+  --page: #F6F6F4;        /* app background */
+  --warn: #F59E6B;        /* pending / attention banner */
+  --cta: #FFD23F;         /* bright "add" CTA */
+  --ink: #1C1C28;
+  --muted: #6B6B7B;
+  --line: #E7E5E0;
+}
+html, body, #root { height: 100%; }
+body { @apply bg-page text-ink font-sans antialiased; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
