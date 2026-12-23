@@ -1,6 +1,10 @@
 # Dwaar — society gate + grocery demo
 
-Resident app + society admin panel, live-synced. Front-end only for now (mock data in the browser).
+Resident app + society admin panel, live-synced.
+
+- **Figma (all screens):** https://www.figma.com/design/zDPii0EC4PuwJzP5Yv4Frk
+- **Live demo:** deployed on Vercel from `main` (every push redeploys)
+ Front-end only for now (mock data in the browser).
 
 ```
 npm install
