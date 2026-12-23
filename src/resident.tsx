@@ -42,7 +42,7 @@ export function Login({ onDone }: { onDone: (m: Me) => void }) {
       <div className="flex-1 overflow-y-auto p-6 no-scrollbar">
         {step === 'phone' && <>
           <Field label="Mobile number">
-            <div className="flex gap-2"><span className={cx(inputCls, 'w-16 text-center')}>+91</span>
+            <div className="flex gap-2"><span className="shrink-0 rounded-xl border border-line bg-white px-3.5 py-3 text-sm">+91</span>
               <input className={inputCls} inputMode="numeric" maxLength={10} placeholder="10-digit number" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} /></div>
           </Field>
           <Btn className="mt-5 w-full" disabled={phone.length !== 10} onClick={() => setStep('otp')}>Get OTP</Btn>
