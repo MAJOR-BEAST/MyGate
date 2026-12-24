@@ -21,7 +21,7 @@ export interface Attendance { helpId: string; date: string; inAt?: number; outAt
 export interface Complaint { id: string; flatId: string; category: string; text: string; status: 'open' | 'in_progress' | 'resolved'; createdAt: number }
 export interface Notice { id: string; title: string; body: string; pinned: boolean; createdAt: number }
 export interface Alert { id: string; flatId: string; kind: string; message: string; resolved: boolean; createdAt: number }
-export interface Product { id: string; name: string; category: string; unit: string; price: number; emoji: string; inStock: boolean }
+export interface Product { id: string; name: string; category: string; unit: string; price: number; emoji: string; inStock: boolean; expiry?: number }
 export interface Order { id: string; flatId: string; status: OrderStatus; items: { productId: string; qty: number; price: number }[]; total: number; slot: string; createdAt: number }
 
 export interface DB {
@@ -43,6 +43,15 @@ export const fmtDay = (t: number) => {
 }
 export const flatLabel = (db: DB, flatId: string) => { const f = db.flats.find(x => x.id === flatId); return f ? `${f.tower}-${f.number}` : '' }
 export const rupee = (n: number) => '₹' + n.toLocaleString('en-IN')
+// Expiry: stored value if set, else a stable default by category (shelf life in days)
+const SHELF: Record<string, number> = { 'Fruits & Veg': 4, 'Dairy & Eggs': 6, Staples: 180, Snacks: 90, Beverages: 120, Household: 365 }
+export function expiryOf(p: { id: string; category: string; expiry?: number }): number {
+  if (p.expiry) return p.expiry
+  const base = SHELF[p.category] ?? 30, jitter = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0) % Math.max(2, Math.round(base / 3))
+  const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() + (base + jitter) * D
+}
+export const daysLeft = (t: number) => Math.ceil((t - Date.now()) / D)
+export const fmtExpiry = (t: number) => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: daysLeft(t) > 300 ? 'numeric' : undefined })
 
 // ---------- seed ----------
 function seed(): DB {

@@ -3,7 +3,7 @@ import {
   Bell, Building2, Check, ClipboardList, DoorOpen, Download, KeyRound, Megaphone, Package, Pin, RefreshCw,
   ShoppingBag, Siren, Store, Trash2, UserCheck, Users, Wrench, X,
 } from 'lucide-react'
-import { APP_NAME, SOCIETY, actions, dayKey, flatLabel, fmtDay, fmtTime, resetDemo, rupee, useDB, type DB, type Entry, type EntryType, type OrderStatus } from './store'
+import { APP_NAME, SOCIETY, actions, dayKey, daysLeft, expiryOf, flatLabel, fmtDay, fmtExpiry, fmtTime, resetDemo, rupee, useDB, type DB, type Entry, type EntryType, type OrderStatus } from './store'
 import { Btn, Card, Field, StatusPill, cx, inputCls, typeIcon, typeLabel } from './ui'
 import { Logo } from './resident'
 
@@ -224,8 +224,8 @@ function Products({ db }: { db: DB }) {
       <Field label="Price ₹"><input className={cx(inputCls, 'w-24')} inputMode="numeric" value={f.price} onChange={e => setF({ ...f, price: e.target.value.replace(/\D/g, '') })} /></Field>
       <Btn disabled={!f.name || !f.price} onClick={() => { actions.addProduct({ ...f, price: Number(f.price) }); setF({ ...f, name: '', unit: '', price: '' }) }}><Package size={16} /> Add</Btn>
     </Card>
-    <Table head={['Product', 'Category', 'Unit', 'Price', 'In stock']}>{db.products.map(p => <tr key={p.id}>
-      <Td className="font-medium">{p.emoji} {p.name}</Td><Td>{p.category}</Td><Td>{p.unit}</Td><Td>{rupee(p.price)}</Td>
+    <Table head={['Product', 'Category', 'Unit', 'Price', 'Expiry', 'In stock']}>{db.products.map(p => <tr key={p.id}>
+      <Td className="font-medium">{p.emoji} {p.name}</Td><Td>{p.category}</Td><Td>{p.unit}</Td><Td>{rupee(p.price)}</Td><Td className={cx('whitespace-nowrap', daysLeft(expiryOf(p)) <= 3 && 'font-semibold text-amber-700')}>{fmtExpiry(expiryOf(p))} <span className="text-xs text-muted">({daysLeft(expiryOf(p))}d)</span></Td>
       <Td><button onClick={() => actions.toggleStock(p.id)} className={cx('relative h-6 w-11 rounded-full transition', p.inStock ? 'bg-brand' : 'bg-line')}><span className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', p.inStock ? 'left-[22px]' : 'left-0.5')} /></button></Td>
     </tr>)}</Table>
   </>

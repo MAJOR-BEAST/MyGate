@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, ClipboardList, Minus, Plus, Search, ShieldAlert, ShoppingCart, X } from 'lucide-react'
-import { APP_NAME, actions, fmtDay, fmtTime, rupee, type DB, type Order, type Resident } from './store'
+import { APP_NAME, actions, daysLeft, expiryOf, fmtDay, fmtExpiry, fmtTime, rupee, type DB, type Order, type Resident } from './store'
 import { Btn, Card, Sheet, cx, inputCls } from './ui'
 
 const CATS = ['All', 'Fruits & Veg', 'Dairy & Eggs', 'Staples', 'Snacks', 'Beverages', 'Household']
@@ -46,6 +46,7 @@ export function Shop({ db, me, toast }: { db: DB; me: Resident; toast: (s: strin
           <div className="grid h-24 place-items-center rounded-xl bg-page text-5xl">{p.emoji}</div>
           <p className="mt-2 line-clamp-1 text-sm font-semibold">{p.name}</p>
           <p className="text-xs text-muted">{p.unit}</p>
+          {(() => { const e = expiryOf(p), d = daysLeft(e); return <p className={cx('mt-0.5 text-[11px] font-medium', d <= 3 ? 'text-amber-700' : 'text-emerald-700')}>Exp: {fmtExpiry(e)}{d <= 3 ? ` · ${d}d left` : ''}</p> })()}
           <div className="mt-2 flex items-center justify-between">
             <span className="font-bold">{rupee(p.price)}</span>
             {!p.inStock ? <span className="text-[11px] font-semibold text-muted">Out of stock</span>
@@ -60,7 +61,7 @@ export function Shop({ db, me, toast }: { db: DB; me: Resident; toast: (s: strin
 
       <Sheet open={cartOpen} onClose={() => setCartOpen(false)} title="Your cart">
         <div className="divide-y divide-line">{Object.entries(cart).map(([id, n]) => { const p = db.products.find(x => x.id === id)!; return (
-          <div key={id} className="flex items-center gap-3 py-3"><span className="text-3xl">{p.emoji}</span><div className="flex-1"><p className="text-sm font-semibold">{p.name}</p><p className="text-xs text-muted">{p.unit}</p></div>
+          <div key={id} className="flex items-center gap-3 py-3"><span className="text-3xl">{p.emoji}</span><div className="flex-1"><p className="text-sm font-semibold">{p.name}</p><p className="text-xs text-muted">{p.unit} · Exp {fmtExpiry(expiryOf(p))}</p></div>
             <span className="flex items-center gap-2 rounded-lg border border-brand px-1.5 py-1 text-brand"><button onClick={() => set(id, -1)}><Minus size={14} /></button><span className="w-4 text-center text-xs font-bold">{n}</span><button onClick={() => set(id, 1)}><Plus size={14} /></button></span>
             <span className="w-14 text-right text-sm font-semibold">{rupee(n * p.price)}</span></div>) })}</div>
         <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-muted">Delivery slot</p>
